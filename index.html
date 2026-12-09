@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julian Pasteur | Développeur</title>
+<link rel="icon" type="image/svg+xml" href="public/favicon.svg">
+<meta name="claude:search" content="Portfolio d'un développeur full-stack sur le thème du football. Les projets sont des joueurs sur un terrain vu du dessus, qui se font des passes jusqu'au but ; les compétences tiennent sur une carte joueur et une composition d'équipe. Un ballon roule le long de la page au défilement et un tableau de score compte les minutes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vestiaire, direct, sans blabla ; on parle comme sur une feuille de match.
+   IDEA: la page est un match de nuit : tableau de score, terrain, carte joueur, coup de sifflet final.
+   PICTURE: terrain vu du dessus, les projets en joueurs qui se passent le ballon jusqu'au but.
+   COLOUR and TYPE: pelouse de nuit (vert presque noir), craie, rouge carton. Big Shoulders Display + Barlow.
+   LAYOUT: bandes pleine largeur qui s'enchaînent comme les phases d'un match, ballon fixe sur la ligne de touche. */
+:root{
+  color-scheme:dark;
+  --bg:#0b1633;        /* bleu nuit */
+  --bg2:#0f1d40;       /* bande de tonte */
+  --bg3:#172b59;
+  --chalk:#f4f4f6;     /* craie des lignes */
+  --mute:#a9b4d0;      /* bleu gris */
+  --red:#e30613;       /* rouge, accent unique */
+  --line:rgba(244,244,246,.16);
+  --card1:#1c3370; --card2:#0c1736;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--chalk);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,52px)}
+h3{font-size:24px}
+p{margin:0 0 1em;max-width:none}
+.mute{color:var(--mute)}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+.wrap{max-width:1440px;margin:0 auto}
+.stripes{background:repeating-linear-gradient(90deg,var(--bg) 0 90px,var(--bg2) 90px 180px)}
+.kicker{color:var(--mute);font-size:15px;margin-bottom:10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 11px;font-size:14px;margin:0 6px 6px 0;white-space:nowrap}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+
+/* tableau de score */
+.score{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px);background:rgba(9,18,42,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.score .who{font-family:"Big Shoulders Display";font-weight:900;font-size:22px;white-space:nowrap}
+.clock{font-family:"Big Shoulders Display";font-weight:800;font-size:20px;background:var(--red);color:#fff;border-radius:6px;padding:0 9px;min-width:52px;text-align:center}
+.score nav{margin-left:auto;display:flex;gap:4px;overflow-x:auto}
+.score nav a{text-decoration:none;padding:10px 10px;border-radius:8px;font-weight:500;white-space:nowrap;color:var(--mute)}
+.score nav a:hover,.score nav a.on{color:var(--chalk);background:var(--bg3)}
+
+/* ballon qui roule sur la ligne de touche */
+.touch{position:fixed;right:24px;top:70px;bottom:20px;width:2px;background:repeating-linear-gradient(rgba(244,244,246,.45) 0 10px,transparent 10px 20px);z-index:15;pointer-events:none}
+#ball{position:fixed;right:8px;top:70px;width:34px;height:34px;z-index:16;pointer-events:none;filter:drop-shadow(0 0 6px rgba(227,6,19,.8)) drop-shadow(0 4px 4px rgba(0,0,0,.5))}
+
+/* coup d'envoi */
+.hero{min-height:calc(100vh - 60px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(64px,10vw,132px);font-weight:900;letter-spacing:-.01em}
+.hero h1 span{display:block;color:var(--red)}
+.hero .role{font-size:clamp(19px,2vw,23px);margin:18px 0 26px;max-width:none}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0}
+.tags li{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(15,29,64,.7);font:600 15px Barlow;color:var(--chalk)}
+.tags li:last-child{border-color:var(--red);color:#fff;background:rgba(227,6,19,.18)}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1.5px solid var(--chalk)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.hero svg{width:100%;height:auto;display:block}
+.draw{stroke-dasharray:100;stroke-dashoffset:100;animation:draw 2.2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#kick{animation:kick 1.6s 1.6s cubic-bezier(.3,.7,.3,1) both}
+@keyframes kick{from{transform:translate(0,0)}to{transform:translate(118px,-70px)}}
+
+/* avant-match */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+.portrait{display:block;width:min(100%,360px);height:auto;margin-top:32px;border-radius:14px;border:3px solid var(--chalk);box-shadow:12px 12px 0 var(--red)}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--red);color:var(--chalk);text-decoration:none;font-weight:600;font-size:15px}
+.pill:hover{background:var(--red);color:#fff}
+.cvbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.cvimg{margin:0;max-width:460px;width:100%;justify-self:center;transform:rotate(-2deg)}
+.cvimg img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:14px 14px 0 var(--red),0 30px 60px -20px rgba(0,0,0,.6)}
+@media(max-width:900px){.cvbox{grid-template-columns:1fr}.cvimg{max-width:340px}}
+.quote{font:800 clamp(26px,3vw,34px)/1.1 "Big Shoulders Display";color:var(--red);margin-bottom:14px}
+.facts{display:grid;gap:0;border-top:1px solid var(--line)}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts b{font-weight:600;text-align:right}
+
+/* le match */
+.pitchbox{position:relative;margin:28px 0 18px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(90deg,#173326 0 10%,#1a3a2b 10% 20%);box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.pitchbox svg{display:block;width:100%;height:auto}
+@media(min-width:900px){.pitchbox{max-width:calc(78vh * 1.667);margin-left:auto;margin-right:auto}}
+.pl{cursor:pointer}
+.pl circle.body{fill:var(--chalk);stroke:#0b1633;stroke-width:3;transition:r .2s}
+.pl text{font:800 22px "Big Shoulders Display";fill:#0b1633;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pl.sel circle.body{fill:var(--red)}
+.pl.sel text{fill:#fff}
+.pl .halo{fill:none;stroke:var(--red);stroke-width:3;opacity:0}
+.pl.sel .halo{opacity:1;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{r:26;opacity:.9}100%{r:46;opacity:0}}
+#goalTxt{font:900 120px "Big Shoulders Display";fill:var(--red);text-anchor:middle;opacity:0}
+.replay{position:absolute;right:12px;bottom:12px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:rgba(11,22,51,.85);color:var(--chalk);font:600 15px Barlow;cursor:pointer}
+.squad{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.squad button{position:relative;display:flex;flex-direction:column;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--chalk);font:500 15px Barlow;cursor:pointer;overflow:hidden;text-align:left;transition:transform .15s,border-color .15s}
+.squad button:hover{transform:translateY(-3px);border-color:var(--mute)}
+.squad .th{aspect-ratio:16/10;width:100%;background:linear-gradient(135deg,var(--card1),var(--card2));display:grid;place-items:center;overflow:hidden}
+.squad .th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.squad .th b{font:800 34px "Big Shoulders Display";color:var(--mute)}
+.squad button i{position:absolute;top:8px;left:8px;font:800 15px "Big Shoulders Display";font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--chalk);color:var(--bg);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.squad button span{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;line-height:1.2}
+.squad button small{font-size:12.5px;color:var(--mute)}
+.squad button.bench{opacity:.7}
+.squad button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.squad button[aria-pressed=true] i{background:var(--red);color:#fff}
+@media(max-width:1100px){.squad{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.squad{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.detail{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3vw,36px)}
+.detail h3{font-size:clamp(28px,3.4vw,40px)}
+.shots{grid-column:1/-1;display:grid;gap:10px}
+.shots .main{margin:0;border-radius:10px;overflow:hidden;background:#070f24;border:1px solid var(--line)}
+.shots .main img{display:block;width:100%;max-height:520px;object-fit:contain}
+.shots figcaption{padding:8px 12px;font-size:14px;color:var(--mute)}
+.thumbs{display:flex;gap:8px;overflow-x:auto}
+.thumbs button{flex:none;width:96px;height:64px;padding:0;border-radius:8px;border:2px solid transparent;background:#070f24;cursor:pointer;overflow:hidden}
+.thumbs button[aria-pressed=true]{border-color:var(--red)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.detail ul{margin:12px 0 0;padding-left:20px}
+.detail li{margin-bottom:6px}
+.detail .meta{font-size:15px}
+.detail .meta dt{color:var(--mute);margin-top:12px}
+.detail .meta dd{margin:2px 0 0}
+
+/* temps forts Kubank */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:28px 0}
+.stats div{background:var(--bg);padding:22px 18px}
+.stats b{display:block;font:900 clamp(44px,6vw,68px)/1 "Big Shoulders Display";color:var(--chalk)}
+.stats span{color:var(--mute);font-size:15px}
+.xp{margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.xphead{display:flex;gap:16px;align-items:center}
+.xphead h3{font-size:clamp(28px,3.4vw,38px)}
+.xpn{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--chalk);color:var(--bg);font:900 24px "Big Shoulders Display"}
+#alternance .xpn{background:var(--red);color:#fff}
+.todo{margin-top:18px;padding:28px;border:2px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center}
+.kuba{display:flex;gap:20px;align-items:flex-start;margin-top:18px}
+.kuba img{flex:none;border-radius:12px}
+.kuba p{margin:0}
+.partners{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.partners div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.partners b{display:block;font:800 21px "Big Shoulders Display";margin-bottom:4px}
+.partners span{color:var(--mute);font-size:15px;line-height:1.5}
+@media(max-width:900px){.partners{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.partners{grid-template-columns:1fr}}
+.moments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.moment{border-left:3px solid var(--red);padding:4px 0 4px 18px}
+.moment .min{font:800 18px "Big Shoulders Display";color:var(--red)}
+.moment h3{font-size:22px;margin:2px 0 6px}
+.moment p{font-size:15.5px;margin:0}
+
+/* carte joueur */
+.cardzone{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start;margin-top:32px}
+.fut{perspective:900px}
+.fut .in{position:relative;aspect-ratio:3/4.3;padding:30px 26px 26px;color:var(--chalk);
+  background:radial-gradient(120% 80% at 30% 0%,#2b4c99 0%,var(--card1) 45%,var(--card2) 100%);
+  clip-path:polygon(50% 0,100% 7%,100% 86%,50% 100%,0 86%,0 7%);transition:transform .3s;transform-style:preserve-3d}
+.fut .in::after{content:"";position:absolute;inset:8px;clip-path:inherit;border:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.09) 50%,transparent 60%);pointer-events:none}
+.fut .top{display:flex;justify-content:space-between;align-items:flex-start}
+.fut .pos{font:900 46px/0.9 "Big Shoulders Display"}
+.fut .pos small{display:block;font-size:20px;color:var(--mute);margin-top:4px}
+.fut .crest{width:56px;height:56px}
+.fut .face{display:block;width:auto;max-width:86%;height:clamp(180px,48vw,236px);object-fit:contain;margin:-14px auto 0;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+.fut .name{font:900 38px "Big Shoulders Display";text-align:center;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:-6px}
+.fut .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 12px;margin:12px 8px 0}
+.fut .grid div{flex-direction:column;align-items:center!important;gap:0!important}
+.fut .grid div b{min-width:0!important;text-align:center!important}
+.fut .grid div{display:flex;gap:10px;align-items:baseline}
+.fut .grid b{font:900 26px "Big Shoulders Display";min-width:2.4em;text-align:right}
+.fut .grid span{color:var(--mute);font-size:14px}
+.fut .note{font-size:13.5px;color:var(--mute);margin-top:12px;text-align:center}
+.compo h3{font-size:22px;margin:22px 0 8px;display:flex;align-items:baseline;gap:10px}
+.compo h3:first-child{margin-top:0}
+.compo h3 small{font:500 14px Barlow;color:var(--mute)}
+
+/* carrière */
+.career{list-style:none;margin:32px 0 0;padding:0;position:relative}
+.career::before{content:"";position:absolute;left:94px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.career li{display:grid;grid-template-columns:80px 30px minmax(0,1fr);gap:0 0;padding:0 0 26px}
+.career .when{font:800 19px "Big Shoulders Display";color:var(--mute);text-align:right;padding-right:6px;white-space:nowrap}
+.career .dot{width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--chalk);margin:5px 0 0 1px;position:relative;z-index:1}
+.career li.now .dot{border-color:var(--red);background:var(--red)}
+.career h3{font-size:22px}
+.career p{margin:4px 0 0;color:var(--mute)}
+.off{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.off div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.off b{display:block;font:800 21px "Big Shoulders Display"}
+.off span{color:var(--mute);font-size:15px}
+
+/* sifflet final */
+.final{text-align:center;background:radial-gradient(70% 90% at 50% 120%,#1c3370,var(--bg))}
+.final h2{font-size:clamp(48px,8vw,96px);font-weight:900}
+.final p{margin:14px auto 28px}
+.final .btns{justify-content:center}
+.mail{font-size:18px;margin-top:22px;color:var(--mute)}
+.cform{max-width:720px;margin:0 auto 30px;text-align:left;display:grid;gap:14px}
+.cform .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cform label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.cform input,.cform textarea{font:16px Barlow;color:var(--chalk);background:var(--bg2);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;resize:vertical}
+.cform input:focus,.cform textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}
+.cform button{justify-self:start;cursor:pointer;font:600 16px Barlow}
+.cform .hp{display:none}
+.cform .fstat{margin:0;min-height:1.4em;color:var(--mute);text-align:left}
+.fstat.ok{color:#5fd38d}.fstat.err{color:#ff8a8a}
+@media(max-width:600px){.cform .row2{grid-template-columns:1fr}}
+.veille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.veille article{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.veille .tag{display:inline-block;font-size:13px;font-weight:600;color:#fff;background:var(--red);border-radius:999px;padding:2px 10px;margin-bottom:10px}
+.veille h3{font-size:24px;margin-bottom:8px}
+.veille .src{font-size:14px;color:var(--mute);margin-top:10px}
+.sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.sources ul{margin:8px 0 0;padding-left:20px}
+@media(max-width:900px){.veille,.sources{grid-template-columns:1fr}}
+footer{padding:22px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;min-height:0;padding-top:36px}
+  .two,.detail,.cardzone{grid-template-columns:1fr}
+  .cardzone .fut{max-width:340px;margin:0 auto;width:100%}
+  .moments{grid-template-columns:1fr}
+  .off{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .score nav a{padding:10px 8px;font-size:15px}
+}
+@media(max-width:600px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .score .who{font-size:18px}
+  .score nav{display:none}
+  .touch,#ball{display:none}
+  .career::before{left:74px}
+  .career li{grid-template-columns:60px 30px minmax(0,1fr)}
+  .off{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .draw{animation:none;stroke-dashoffset:0}
+  #kick{animation:none}
+  .pl.sel .halo{animation:none}
+}
+
+/* lexique : termes techniques soulignés en pointillés */
+a.term{text-decoration:underline dotted;text-decoration-color:var(--mute);text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:help}
+a.term:hover{text-decoration-color:var(--red);color:var(--chalk)}
+.lex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 28px;margin:28px 0 0}
+.lex div{padding:12px 0;border-top:1px solid var(--line);scroll-margin-top:90px;transition:background .6s}
+.lex dt{font-weight:600;color:var(--chalk)}
+.lex dd{margin:2px 0 0;color:var(--mute);font-size:15px}
+.lex div.flash,#kuba.flash{background:rgba(227,6,19,.14)}
+@media(max-width:900px){.lex{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.lex{grid-template-columns:1fr}}
+#lexBack{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#contact{min-height:calc(100vh - 72px);display:flex;flex-direction:column;justify-content:center}
+/* léger dézoom (90 %) sur écran large : plus de contenu visible en hauteur. Le bandeau du haut et le ballon gardent leur taille. */
+@media(min-width:900px){
+  main,footer{zoom:.9}
+  #contact{min-height:calc((100vh - 72px) / .9)}
+}
+#contact>.wrap{width:100%}
+.gnote{margin:0;color:var(--mute);font-size:15px}
+.thumbs button{position:relative}
+.thumbs button[data-n]::after{content:attr(data-n);position:absolute;left:4px;top:4px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:700 12px/18px Barlow,sans-serif;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="score">
+  <span class="who">J. PASTEUR</span>
+  <span class="clock" id="clock" aria-label="Minute de jeu selon le défilement">0'</span>
+  <nav id="nav">
+    <a href="#avant-match">À propos</a>
+    <a href="#match">Projets</a>
+    <a href="#entreprise">Expérience</a>
+    <a href="#carte">Compétences</a>
+    <a href="#carriere">Formation</a>
+    <a href="#veille">Veille</a>
+    <a href="#cv">CV</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<div class="touch" aria-hidden="true"></div>
+<svg id="ball" viewBox="0 0 40 40" aria-hidden="true">
+  <circle cx="20" cy="20" r="18" fill="#f4f4f6" stroke="#0b1633" stroke-width="2"/>
+  <polygon points="20,12 27,17 24.5,25 15.5,25 13,17" fill="#0b1633"/>
+  <path d="M20 12V3M27 17l8-3M24.5 25l5 7M15.5 25l-5 7M13 17l-8-3" stroke="#0b1633" stroke-width="2"/>
+</svg>
+
+<main>
+<!-- COUP D'ENVOI -->
+<section class="band stripes" id="top">
+  <div class="wrap hero">
+    <div>
+      <div class="kicker">Coup d'envoi</div>
+      <h1>Julian <span>Pasteur</span></h1>
+      <ul class="tags" aria-label="Profil en bref"><li>Back-end</li><li>.NET</li><li>AWS</li><li>Alternance chez Kuba</li></ul>
+      <p class="role">Développeur full-stack, étudiant en BUT Informatique (parcours back-end) à l'IUT Nord Franche-Comté (Université Marie et Louis Pasteur), Belfort.</p>
+      <div class="btns">
+        <a class="btn red" href="#match">Voir les projets</a>
+        <a class="btn" href="#contact">Me contacter</a>
+      </div>
+    </div>
+    <svg viewBox="0 0 520 420" role="img" aria-label="Rond central d'un terrain, le ballon part au coup d'envoi">
+      <g fill="none" stroke="#f4f4f6" stroke-width="3" opacity=".85">
+        <path class="draw" pathLength="100" d="M10 10H510V410H10V10"/>
+        <line class="draw" pathLength="100" x1="260" y1="10" x2="260" y2="410"/>
+        <circle class="draw" pathLength="100" cx="260" cy="210" r="92"/>
+        <rect class="draw" pathLength="100" x="10" y="120" width="70" height="180"/>
+        <rect class="draw" pathLength="100" x="440" y="120" width="70" height="180"/>
+        <path class="draw" pathLength="100" d="M80 170a52 52 0 0 1 0 80M440 170a52 52 0 0 0 0 80"/>
+      </g>
+      <circle cx="260" cy="210" r="5" fill="#f4f4f6"/>
+      <g fill="#e30613"><circle cx="210" cy="160" r="12"/><circle cx="200" cy="270" r="12"/><circle cx="150" cy="210" r="12"/></g>
+      <g fill="#f4f4f6"><circle cx="330" cy="130" r="12"/><circle cx="350" cy="290" r="12"/><circle cx="410" cy="210" r="12"/></g>
+      <g id="kick"><circle cx="260" cy="210" r="11" fill="#fff" stroke="#0b1633" stroke-width="2"/><polygon points="260,204 265,208 263,214 257,214 255,208" fill="#0b1633"/></g>
+    </svg>
+  </div>
+</section>
+
+<!-- AVANT-MATCH -->
+<section class="band" id="avant-match">
+  <div class="wrap two">
+    <div>
+      <div class="kicker">Avant-match : présentation du joueur</div>
+      <h2>À propos</h2>
+      <img class="portrait" src="public/moi/portrait.webp" alt="Portrait de Julian Pasteur" width="720" height="720" loading="lazy">
+    </div>
+    <div>
+      <p class="quote">« Automatiser pour fiabiliser. »</p>
+      <p>Bonjour ! Je m'appelle Julian Pasteur, je suis étudiant en BUT Informatique à l'IUT Nord Franche-Comté, dans le parcours back-end. J'ai découvert le développement avec mes premiers projets sur <a href="https://scratch.mit.edu/projects/474017017">Scratch</a>, et depuis je suis passionné par le développement web et logiciel : Python, Java, SQL, JavaScript, HTML/CSS, puis C# et .NET en entreprise.</p>
+      <p>Mon objectif est de devenir développeur full-stack. J'aime relever des défis techniques et travailler sur des projets concrets qui ont un vrai impact, ceux où je sens mes compétences progresser. Chez Kuba, j'ai fait mon stage de 2e année dans l'équipe data et IA, puis mon alternance en full-stack sur Kubank, l'outil qui rembourse les voyageurs ayant payé par carte. Les deux sont détaillés plus bas.</p>
+      <p><a class="pill" href="#entreprise">C'est quoi Kuba ? ↓</a></p>
+      <p>En dehors du code, je joue au foot en universitaire, je fais du golf et de la muscu, je m'intéresse aux jeux vidéo, et j'aime le contact humain.</p>
+      <div class="facts">
+        <div><span class="mute">Formation</span><b>BUT Informatique, IUT Belfort</b></div>
+        <div><span class="mute">Poste</span><b>Back-end, full-stack</b></div>
+        <div><span class="mute">Langues</span><b>Anglais B1 · Allemand A1</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LE MATCH : PROJETS -->
+<section class="band stripes" id="match">
+  <div class="wrap">
+    <div class="kicker">Le match : chaque projet est une passe, le dernier inscrit un but</div>
+    <h2>Projets</h2>
+    <p class="mute" style="margin-top:12px">Les projets se passent le ballon dans l'ordre chronologique, de 1 à 6. Cliquez sur un joueur ou sur une carte pour voir le projet.</p>
+    <div class="pitchbox">
+      <svg id="pitch" viewBox="0 0 1000 600" role="img" aria-label="Terrain vu du dessus avec un joueur par projet">
+        <g fill="none" stroke="rgba(244,244,246,.7)" stroke-width="3">
+          <rect x="20" y="20" width="960" height="560"/>
+          <line x1="500" y1="20" x2="500" y2="580"/>
+          <circle cx="500" cy="300" r="80"/>
+          <rect x="20" y="160" width="140" height="280"/><rect x="20" y="235" width="50" height="130"/>
+          <rect x="840" y="160" width="140" height="280"/><rect x="930" y="235" width="50" height="130"/>
+          <path d="M160 245a70 70 0 0 1 0 110M840 245a70 70 0 0 0 0 110"/>
+        </g>
+        <g id="net" stroke="rgba(244,244,246,.55)" stroke-width="1.5">
+          <rect x="980" y="262" width="16" height="76" fill="rgba(244,244,246,.08)"/>
+          <path d="M980 274h16M980 287h16M980 300h16M980 313h16M980 326h16"/>
+        </g>
+        <polyline id="trail" fill="none" stroke="#e30613" stroke-width="3" stroke-dasharray="8 9" opacity=".8" points=""/>
+        <g id="players"></g>
+        <g id="mball"><circle r="10" fill="#fff" stroke="#0b1633" stroke-width="2"/><polygon points="0,-5 5,-1 3,5 -3,5 -5,-1" fill="#0b1633"/></g>
+        <text id="goalTxt" x="500" y="330">BUT !</text>
+      </svg>
+      <button class="replay" id="replay" type="button">Revoir l'action</button>
+    </div>
+    <div class="squad" id="squad" role="group" aria-label="Choisir un projet"></div>
+    <article class="detail" id="detail" aria-live="polite"></article>
+  </div>
+</section>
+
+<!-- EXPERIENCE EN ENTREPRISE -->
+<section class="band" id="entreprise">
+  <div class="wrap">
+    <h2>Expérience en entreprise</h2>
+    <div class="kuba" id="kuba"><img src="public/kuba/logo.webp" alt="Logo Kuba" width="72" height="72">
+    <p>Kuba conçoit des solutions de billettique et de paiement pour le transport public (environ 200 salariés). L'entreprise développe notamment CCH, le logiciel qui répartit le prix de chaque billet entre les acteurs du transport : Kuba, le transporteur, la région et la ville. J'y ai fait mon stage de 2e année, puis mon alternance.</p></div>
+
+    <div class="xp" id="stage">
+      <div class="xphead"><span class="xpn">1</span><div><h3>Stage de 2e année</h3><div class="kicker" style="margin:2px 0 0">Kuba · équipe data et IA · 10 semaines, d'avril à juin 2025</div></div></div>
+      <h3 style="font-size:clamp(24px,2.8vw,32px);margin-top:18px">Projet : automatiser la détection d'anomalies financières</h3>
+      <p class="mute" style="margin-top:12px">Dans CCH, des erreurs de données arrivent régulièrement : remboursements faits deux fois, paiements sans commande, montants qui ne collent pas aux transactions. Avant mon stage, 22 requêtes SQL de détection étaient lancées à la main chaque jour, et leurs résultats copiés dans un Google Sheet. Ma mission : automatiser ce suivi et le rendre lisible dans le temps.</p>
+      <div class="stats">
+        <div><b>22</b><span>requêtes manuelles à automatiser</span></div>
+        <div><b>3</b><span>dashboards AWS QuickSight livrés</span></div>
+        <div><b>63→11</b><span>colonnes après simplification</span></div>
+        <div><b>10</b><span>semaines de stage</span></div>
+      </div>
+      <div class="moments">
+        <div class="moment"><div class="min">Semaine 2</div><h3>Jeter une semaine de travail</h3><p>J'avais créé un pipeline Python de plus de 1 600 lignes (AWS RDS, AWS S3, AWS Redshift, AWS QuickSight). En réunion, on a choisi l'approche 0-ETL, déjà en production : plus simple à maintenir. J'ai jeté le script et commencé les vues le jour même.</p></div>
+        <div class="moment"><div class="min">Production</div><h3>Des vues matérialisées sur AWS Redshift</h3><p>Les requêtes de détection sont devenues des vues qui se rafraîchissent seules, déployées par l'AWS CDK de l'entreprise après des tests qualité automatiques. En fin de stage, j'ai aussi conçu une vue complète de zéro.</p></div>
+        <div class="moment"><div class="min">Simplicité</div><h3>L'historique sans usine à gaz</h3><p>Pour garder l'historique, j'ai d'abord imaginé une AWS Lambda quotidienne et des CSV sur AWS S3. Après échange avec un collègue : il suffisait de retirer les filtres de date des requêtes. Simple, et facile à maintenir.</p></div>
+        <div class="moment"><div class="min">Utilisateurs</div><h3>Des dashboards pensés pour ceux qui s'en servent</h3><p>Réunion avec le développeur qui corrige les anomalies au quotidien, démo chaque semaine aux futurs utilisateurs, une feuille par type de contrôle et par région. Plus une doc et un tutoriel pour la passation.</p></div>
+      </div>
+      <div class="shots" id="stageShots" style="margin-top:28px">
+        <p class="gnote">D'abord le résultat livré, puis le choix technique qui l'a rendu possible.</p>
+        <figure class="main"><img id="sShot" src="public/projets/1-stage-kuba/1-dashboard-quicksight.webp" alt="1. Le résultat : un des 3 dashboards AWS QuickSight, ici le solde des comptes agents et les paiements reçus par région (montants floutés)" loading="lazy"><figcaption id="sCap">1. Le résultat : un des 3 dashboards AWS QuickSight, ici le solde des comptes agents et les paiements reçus par région (montants floutés)</figcaption></figure>
+        <div class="thumbs" id="sThumbs"></div>
+      </div>
+      <p style="margin-top:22px">Ce que ça a apporté à Kuba : plus de manipulation manuelle chaque jour, une vraie visibilité sur les anomalies et leur historique, et une solution que l'équipe peut maintenir. Les 3 dashboards regroupent une vingtaine de contrôles.</p>
+      <p class="mute" style="margin-top:6px;font-size:15px">Outils : AWS RDS, AWS S3, AWS Redshift, AWS QuickSight, SQL, AWS CDK, GitHub Actions, Python, Docker et MinIO, Git et pull requests.</p>
+    </div>
+
+    <div class="xp" id="alternance">
+      <div class="xphead"><span class="xpn">2</span><div><h3>Alternance</h3><div class="kicker" style="margin:2px 0 0">Kuba · développeur full-stack · depuis juillet 2026</div></div></div>
+    <h3 style="font-size:clamp(24px,2.8vw,32px);margin-top:18px">Projet Kubank : rembourser sans jamais payer deux fois</h3>
+    <p class="mute" style="margin-top:12px">Kubank permet aux opérateurs de Kuba de rembourser un voyageur, soit par le prestataire qui a encaissé le paiement (Worldline, Payline), soit par virement (eZyness, après vérification du RIB par VérifIBAN). J'y ai fait l'API, la base, le front, les intégrations et la doc.</p>
+    <h3 style="font-size:24px;margin-top:26px">Brancher Kubank sur les API des partenaires</h3>
+    <p class="mute" style="margin-top:8px">Pour rembourser, Kubank appelle directement les API des partenaires : il leur envoie les demandes et récupère leurs réponses. J'ai développé ces intégrations côté .NET, avec des clients Refit.</p>
+    <div class="partners">
+      <div><b>Worldline</b><span>Envoi des remboursements (requêtes signées HMAC), réception des webhooks de changement de statut, et vérification quotidienne des demandes restées sans réponse.</span></div>
+      <div><b>Payline</b><span>Envoi des remboursements chez le PSP qui a encaissé le paiement, avec authentification Basic.</span></div>
+      <div><b>eZyness</b><span>Le virement en 6 appels : créer l'usager, ouvrir son compte, le créditer, enregistrer le RIB, virer, fermer le compte. Recherche de la transaction avant chaque envoi pour éviter les doublons.</span></div>
+      <div><b>VérifIBAN</b><span>Envoi de la vérification du RIB à la banque du titulaire, puis lecture de la réponse, qui arrive plus tard, par une tâche de fond.</span></div>
+    </div>
+    <p class="mute" style="margin-top:12px;font-size:15px">Chaque appel et chaque webhook est enregistré (requête, réponse, issue), avec l'IBAN masqué : c'est la preuve en cas de litige.</p>
+    <div class="stats">
+      <div><b>441</b><span>tests automatiques, tous au vert</span></div>
+      <div><b>28</b><span>endpoints REST, tous documentés</span></div>
+      <div><b>25</b><span>codes d'erreur métier documentés</span></div>
+      <div><b>4</b><span>partenaires intégrés (3 de paiement + VérifIBAN)</span></div>
+    </div>
+    <div class="moments">
+      <div class="moment"><div class="min">Idempotence</div><h3>Un partenaire qui accepte les doublons</h3><p>eZyness accepte deux fois la même transaction. Avant chaque crédit et chaque virement, je la cherche par sa référence et je ne l'envoie que si elle n'existe pas.</p></div>
+      <div class="moment"><div class="min">Reprise</div><h3>Un virement en 6 étapes qui survit à une panne</h3><p>Chaque identifiant renvoyé est enregistré dès que l'étape réussit. Au passage suivant, on reprend à la première étape non faite.</p></div>
+      <div class="moment"><div class="min">Concurrence</div><h3>Deux passages en même temps, un seul envoi</h3><p>Verrou optimiste PostgreSQL (xmin) plutôt qu'un verrou applicatif, pour tenir avec plusieurs instances de l'API. Un index unique partiel bloque le double clic.</p></div>
+      <div class="moment"><div class="min">Test réel</div><h3>Le bug trouvé avec 1 centime</h3><p>Un secret faux affichait « partenaire injoignable » au lieu de « identifiants refusés ». La bibliothèque HTTP cachait l'erreur d'auth. Corrigé en remontant la chaîne d'exceptions, puis couvert par des tests.</p></div>
+    </div>
+    <p class="mute" style="margin-top:26px;font-size:15px">Stack : .NET 10, ASP.NET Core, Clean Architecture, MediatR, EF Core, PostgreSQL, Angular 20, xUnit. Pas encore en production : l'authentification et l'hébergement dépendent d'autres équipes.</p>
+      <div class="shots" style="margin-top:22px">
+        <p class="gnote">Les écrans dans l'ordre où un opérateur les utilise : il lance un remboursement, puis il le suit.</p>
+        <figure class="main"><img id="kShot" src="public/projets/6-kubank/1-paiements.png" alt="1. Le point de départ : l'opérateur choisit un paiement et lance un remboursement, avec le montant encore disponible" loading="lazy"><figcaption id="kCap">1. Le point de départ : l'opérateur choisit un paiement et lance un remboursement, avec le montant encore disponible</figcaption></figure>
+        <div class="thumbs" id="kThumbs"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CARTE JOUEUR -->
+<section class="band stripes" id="carte">
+  <div class="wrap">
+    <div class="kicker">Carte joueur : la fiche technique</div>
+    <h2>Compétences</h2>
+    <div class="cardzone">
+      <div class="fut" id="fut">
+        <div class="in" id="futIn">
+          <div class="top">
+            <div class="pos">DEV<small>BACK</small></div>
+            <svg class="crest" viewBox="0 0 56 56" aria-hidden="true"><path d="M28 3l22 7v16c0 14-10 23-22 27C16 49 6 40 6 26V10z" fill="none" stroke="#f4f4f6" stroke-width="2.5"/><text x="28" y="34" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="16" fill="#f4f4f6">IUT</text></svg>
+          </div>
+          <img class="face" src="public/moi/carte-joueur.png" alt="Julian Pasteur en maillot, bras croisés" width="632" height="720">
+          <div class="name">PASTEUR</div>
+          <div class="grid">
+            <div><b>6</b><span>projets</span></div>
+            <div><b>B1</b><span>anglais</span></div>
+            <div><b>A1</b><span>allemand</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="compo">
+        <h3>Bonne maîtrise</h3>
+        <span class="chip">Python</span><span class="chip">Java</span><span class="chip">C#</span><span class="chip">JavaScript</span><span class="chip">SQL</span><span class="chip">HTML</span><span class="chip">CSS</span>
+        <h3>Niveau intermédiaire</h3>
+        <span class="chip">JavaFX</span><span class="chip">Flask</span><span class="chip">Vue 3</span><span class="chip">MySQL</span><span class="chip">JUnit</span>
+        <h3>Quelques notions</h3>
+        <span class="chip">C</span><span class="chip">C++</span><span class="chip">PHP</span><span class="chip">GDScript</span>
+        <h3>Utilisées en stage</h3>
+        <span class="chip">AWS RDS</span><span class="chip">AWS S3</span><span class="chip">AWS Redshift</span><span class="chip">AWS QuickSight</span><span class="chip">AWS CDK</span><span class="chip">SQL avancé</span><span class="chip">Docker</span>
+        <h3>Utilisées en alternance (Kubank)</h3>
+        <span class="chip">.NET 10</span><span class="chip">ASP.NET Core</span><span class="chip">EF Core</span><span class="chip">Angular 20</span><span class="chip">PostgreSQL</span><span class="chip">xUnit</span><span class="chip">Docker</span>
+        <h3>Concepts</h3>
+        <span class="chip">Algorithmique</span><span class="chip">POO</span><span class="chip">MVC</span><span class="chip">Clean Architecture</span><span class="chip">CQRS</span><span class="chip">API REST</span><span class="chip">Git et pull requests</span>
+        <h3>Mes outils</h3>
+        <span class="chip">VS Code</span><span class="chip">IntelliJ</span><span class="chip">PyCharm</span><span class="chip">DataGrip</span><span class="chip">DBeaver</span><span class="chip">Cursor</span><span class="chip">Claude Code</span><span class="chip">OpenCode</span><span class="chip">GitHub</span><span class="chip">Docker</span><span class="chip">Postman</span><span class="chip">AWS</span><span class="chip">Canva</span><span class="chip">GanttProject</span><span class="chip">Excel</span><span class="chip">LibreOffice</span>
+        <h3>Savoir-être</h3>
+        <span class="chip">Travail en équipe</span><span class="chip">Gestion d'équipe</span><span class="chip">Gestion du temps</span><span class="chip">Documentation</span><span class="chip">Rigueur</span><span class="chip">Autonomie</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CARRIERE -->
+<section class="band" id="carriere">
+  <div class="wrap">
+    <div class="kicker">Historique des transferts</div>
+    <h2>Formation et parcours</h2>
+    <ol class="career">
+      <li><span class="when">Avant</span><span class="dot"></span><div><h3>Centre de formation : Scratch</h3><p>Mes premiers programmes, là où tout a commencé.</p></div></li>
+      <li><span class="when">2024</span><span class="dot"></span><div><h3>Baccalauréat général</h3><p>Spécialités mathématiques et SES, Besançon.</p></div></li>
+      <li><span class="when">2024</span><span class="dot"></span><div><h3>BUT Informatique · IUT Nord Franche-Comté</h3><p>Belfort, parcours développement back-end. En cours.</p></div></li>
+      <li><span class="when">2025</span><span class="dot"></span><div><h3>Kuba · stage de 2e année</h3><p>Avril à juin 2025, équipe data et IA. Détection automatisée d'anomalies financières sur AWS.</p></div></li>
+      <li><span class="when">2025</span><span class="dot"></span><div><h3>MATHière à penser · développeur web</h3><p>Juillet à août 2025, en autonomie. Site d'une association pédagogique.</p></div></li>
+      <li class="now"><span class="when">2026</span><span class="dot"></span><div><h3>Kuba · alternance, développeur full-stack</h3><p>Depuis juillet 2026. Projet Kubank : API .NET, PostgreSQL, front Angular, intégrations bancaires.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- VEILLE -->
+<section class="band stripes" id="veille">
+  <div class="wrap">
+    <div class="kicker">L'analyse vidéo : ce que je surveille</div>
+    <h2>Veille informatique</h2>
+    <p style="margin-top:14px">Je suis deux sujets : <b>les nouveaux modèles d'IA</b>, parce que j'en utilise pour développer (Claude Code, OpenCode), et <b>les composants PC</b>, parce que j'aime savoir ce que vaut le matériel et ce qu'il coûte. Je lis les annonces officielles, puis un média spécialisé pour avoir un avis extérieur.</p>
+    <div class="sources">
+      <div><h3>Mes sources IA</h3><ul>
+        <li><a href="https://www.anthropic.com/news">Anthropic, News</a> : les annonces des modèles Claude</li>
+        <li><a href="https://openai.com/news/">OpenAI, News</a> : les annonces des modèles GPT</li>
+        <li><a href="https://deepmind.google/discover/blog/">Google DeepMind, Blog</a> : les modèles Gemini</li>
+      </ul></div>
+      <div><h3>Mes sources composants</h3><ul>
+        <li><a href="https://www.tomshardware.fr/">Tom's Hardware France</a> : actualités et tests de composants</li>
+        <li><a href="https://www.lesnumeriques.com/">Les Numériques</a> : tests et comparatifs</li>
+        <li><a href="https://www.techpowerup.com/">TechPowerUp</a> : fiches techniques des cartes graphiques et processeurs</li>
+      </ul></div>
+    </div>
+    <div class="veille">
+      <article>
+        <span class="tag">IA · septembre 2026</span>
+        <h3>GPT-6 Astra (OpenAI)</h3>
+        <p>Sorti le 3 septembre 2026. Le modèle ne se contente plus de conseiller : il agit directement dans des logiciels pour réaliser des tâches complètes. OpenAI a limité ses capacités les plus poussées en cybersécurité à quelques testeurs.</p>
+        <p class="src">Source : <a href="https://axios.com/2026/09/03/openai-astra-gpt-6-agi-brockman">Axios</a></p>
+      </article>
+      <article>
+        <span class="tag">IA · septembre 2026</span>
+        <h3>Claude Opus 5.5 (Anthropic)</h3>
+        <p>Sorti le 22 septembre 2026, deux mois après Opus 5. Il est présenté comme le meilleur modèle d'Anthropic en programmation, et il coûte moins cher : 20 $ par million de tokens générés, contre 25 $ avant. Claude Code fait partie de mes outils, donc ça me concerne directement.</p>
+        <p class="src">Source : <a href="https://techcrunch.com/2026/09/22/anthropic-releases-opus-5-5-with-lower-prices-and-fable-level-performance/">TechCrunch</a></p>
+      </article>
+      <article>
+        <span class="tag">Composants · octobre 2026</span>
+        <h3>La pénurie de RAM</h3>
+        <p>L'IA consomme énormément de mémoire (HBM), et les fabricants y consacrent leurs usines. Résultat : en septembre 2026, la DDR5 coûtait plus de 5 fois son prix de juillet 2025. Selon Citi, la pénurie pourrait durer jusqu'en 2028. Monter un PC coûte donc nettement plus cher.</p>
+        <p class="src">Source : <a href="https://www.tomshardware.fr/les-prix-de-la-ram-deviennent-incontrolables-et-la-penurie-pourrait-durer-encore-trois-ans/">Tom's Hardware France</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CV -->
+<section class="band" id="cv">
+  <div class="wrap cvbox">
+    <figure class="cvimg"><img id="cvImg" src="public/cv/apercu.webp" alt="Aperçu du CV de Julian Pasteur" width="1240" height="1754" loading="lazy"></figure>
+    <div>
+      <div class="kicker">Feuille de match</div>
+      <h2>Mon CV</h2>
+      <p class="mute" style="margin-top:14px">Tout mon parcours sur une page : formation, projets, compétences et langues.</p>
+      <div class="btns" id="cvBtns"><a class="btn red" href="public/cv/PASTEUR-Julian_CV_2026.pdf" download="PASTEUR-Julian_CV_2026.pdf">Télécharger le CV (PDF)</a></div>
+      <p class="mute" id="cvTodo" hidden>Le CV est en cours de mise à jour, il arrive bientôt ici.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SIFFLET FINAL -->
+<!-- LEXIQUE -->
+<section class="band stripes" id="lexique">
+  <div class="wrap">
+    <div class="kicker">Le jargon du vestiaire</div>
+    <h2>Lexique</h2>
+    <p class="mute" style="margin-top:14px">Les termes propres à Kuba et au paiement, soulignés en pointillés dans la page, renvoient ici.</p>
+    <dl class="lex" id="lex"></dl>
+  </div>
+</section>
+<a class="btn red" id="lexBack" href="#" hidden>↩ Revenir au texte</a>
+
+<section class="band final" id="contact">
+  <div class="wrap">
+    <div class="kicker">Coup de sifflet final : on joue ensemble ?</div>
+    <h2>Contact</h2>
+    <p class="mute">Une question, un stage, un projet : écrivez-moi avec le formulaire, par mail ou par téléphone.</p>
+    <form class="cform" id="cform" novalidate>
+      <!-- CLÉ WEB3FORMS : remplacez la valeur ci-dessous par la clé reçue par mail (voir web3forms.com) -->
+      <input type="hidden" name="access_key" value="REMPLACER_PAR_VOTRE_CLE_WEB3FORMS">
+      <input type="hidden" name="subject" value="Nouveau message depuis le portfolio">
+      <input type="hidden" name="from_name" value="Portfolio Julian Pasteur">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="row2">
+        <label>Nom<input name="name" type="text" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      </div>
+      <label>Message<textarea name="message" rows="5" required></textarea></label>
+      <button class="btn red" type="submit">Envoyer le message</button>
+      <p class="fstat" id="fstat" role="status" aria-live="polite"></p>
+    </form>
+    <div class="btns">
+      <a class="btn red" href="mailto:julian.pasteur1@gmail.com">M'écrire</a>
+      <button class="btn" id="copy" type="button" style="background:none;color:inherit;font:600 16px Barlow;cursor:pointer">Copier l'adresse</button>
+      <a class="btn" href="https://github.com/Jpstr1">GitHub</a>
+    </div>
+    <div class="mail">julian.pasteur1@gmail.com</div>
+    <div class="mail" style="margin-top:4px"><a href="tel:+33767470262" style="text-decoration:none">07 67 47 02 62</a></div>
+  </div>
+</section>
+</main>
+<footer><span>Julian Pasteur · 2026</span></footer>
+
+<script>
+/* formulaire de contact (Web3Forms) */
+(()=>{const f=document.getElementById('cform'),st=document.getElementById('fstat');
+f.addEventListener('submit',async e=>{e.preventDefault();st.className='fstat';
+ if(!f.checkValidity()){st.textContent='Merci de remplir les trois champs, avec une adresse mail valide.';st.classList.add('err');f.reportValidity();return}
+ if(f.access_key.value.startsWith('REMPLACER')){st.textContent="Le formulaire n'est pas encore activé. Écrivez-moi directement à julian.pasteur1@gmail.com.";st.classList.add('err');return}
+ const b=f.querySelector('button');b.disabled=true;st.textContent='Envoi en cours…';
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+  const j=await r.json();if(r.ok&&j.success!==false){st.textContent='Merci, votre message est bien parti. Je vous réponds rapidement.';st.classList.add('ok');f.reset()}else throw 0}
+ catch(_){st.textContent="L'envoi a échoué. Écrivez-moi directement à julian.pasteur1@gmail.com.";st.classList.add('err')}
+ b.disabled=false})})();
+{
+const P = [
+  {n:1, x:150, y:420, t:"Stage chez Kuba", per:"Avril à juin 2025", ctx:"Stage de 2e année, équipe data et IA",
+   stack:["AWS Redshift","AWS QuickSight","SQL","AWS CDK","Python","Git"], link:["Voir le stage en détail","#stage"],
+   img:[["projets/1-stage-kuba/1-dashboard-quicksight", "1. Le résultat : un des 3 dashboards AWS QuickSight, ici le solde des comptes agents et les paiements reçus par région (montants floutés)"], ["projets/1-stage-kuba/2-pivot-0etl", "2. Le choix qui y a mené (semaine 2) : à gauche le pipeline Python abandonné, à droite l'approche 0-ETL retenue"]], imgIntro:"D'abord le résultat livré, puis le choix technique qui l'a rendu possible.",
+   pts:["Automatisation de la détection d'anomalies financières dans CCH, le logiciel qui répartit le prix des billets.","Les requêtes SQL lancées à la main chaque jour deviennent des vues matérialisées sur AWS Redshift.","3 dashboards AWS QuickSight, organisés par type de contrôle et par région.","Pivot en semaine 2 : abandon d'un pipeline Python pour l'approche 0-ETL, plus simple à maintenir."]},
+  {n:2, x:300, y:170, t:"Connect X", per:"Mai à juin 2025", ctx:"Projet BUT, en équipe",
+   stack:["Java","JavaFX","JUnit","POO","MVC"],
+   img:[["projets/2-connectx/1-creation-partie", "1. Créer une partie : taille de grille, mode de jeu et niveau de l'IA, en JavaFX"], ["projets/2-connectx/2-fin-de-partie", "2. Jouer : on dépose les pions par glisser-déposer, les 4 pions gagnants sont surlignés en fin de partie"], ["projets/2-connectx/3-mode-console", "3. Le même jeu en mode console, contre l'IA, avec son temps de calcul"]], imgIntro:"Les captures suivent le parcours du joueur : créer une partie, jouer, puis le même jeu en mode console.",
+   pts:["Puissance 4 généralisé : taille de grille et nombre de pions à aligner réglables.","Plusieurs IA de niveaux différents, en Java orienté objet et en MVC.","Interface graphique JavaFX : formulaire de création de partie, glisser-déposer des pions, pions gagnants surlignés.","Entièrement testé avec JUnit.","Ce que j'en retiens : de vrais progrès en algo et en Java, et le plaisir de voir les IA puis l'interface s'améliorer à chaque livrable."]},
+  {n:3, x:470, y:380, t:"MATHière à penser", per:"Juillet à août 2025", ctx:"En autonomie, pour une association pédagogique",
+   stack:["HTML","CSS","JavaScript","PHP","SQLite"], img:[["projets/3-mathiere/1-accueil.png", "Page d'accueil : les sous-sites, un par domaine des mathématiques"]], link:["Visiter mathiereapenser.fr","https://mathiereapenser.fr"],
+   pts:["Site d'information qui regroupe six sous-sites, chacun dédié à un domaine des mathématiques.","Front-end en HTML, CSS et JavaScript, avec un style commun à toutes les pages.","Vidéos intégrées et protégées contre le téléchargement par un script JavaScript, à la demande de l'association.","Formulaires PHP (avec SQLite) qui envoient automatiquement les demandes de devis et les factures par mail."]},
+  {n:4, x:590, y:480, t:"Fête médiévale", per:"Septembre 2025 à mars 2026", ctx:"SAE de 2e année, en équipe de 4",
+   stack:["Vue 3","Vite","Pinia","PrimeVue","Tailwind","Leaflet","Chart.js"], link:["Code sur GitHub","https://github.com/syntyche958/SAE-S3-S4-Manifestation"],
+   img:[["projets/4-fete-medievale/1-accueil", "1. Le visiteur : page d'accueil qui présente l'événement"], ["projets/4-fete-medievale/2-reservation-prestataire", "2. Le prestataire : carte des emplacements (Leaflet), disponibilités par créneau et demande de réservation"], ["projets/4-fete-medievale/3-validation-organisateur", "3. L'organisateur : il valide ou refuse les demandes et attribue une activité à chaque emplacement"]], imgIntro:"Les captures suivent les profils : le visiteur, le prestataire qui réserve, puis l'organisateur qui valide.",
+   pts:["Site d'un événement médiéval fictif, avec une carte interactive.","Services que chaque prestataire active ou non.","Contenu et fonctions qui changent selon le profil : visiteur, prestataire, organisateur."]},
+  {n:5, x:640, y:160, t:"35 seconds to survive", per:"Janvier à mars 2026", ctx:"Seul, pour apprendre Godot",
+   stack:["Godot","GDScript"],
+   img:[["projets/5-35-seconds/1-accueil", "1. Accueil : choix du nombre de joueurs et de la difficulté"], ["projets/5-35-seconds/2-en-jeu", "2. En jeu"], ["projets/5-35-seconds/3-victoire", "3. Fin de partie : l'écran de victoire"]], imgIntro:"Les captures suivent l'ordre d'une partie.",
+   pts:["Petit jeu 2D fait pour découvrir le langage et le moteur, parti du tutoriel 2D de Godot.","Jeu à plusieurs, à la manette ou au clavier-souris.","Gravité et forces du moteur, lancer de couteau pour éliminer l'autre joueur.","Ennemis plus ou moins imprévisibles : haches soumises à la gravité, apparitions aléatoires, trajectoires courbes."]},
+  {n:6, x:810, y:330, t:"Kubank", per:"Automne 2026", ctx:"Chez Kuba, en alternance, développeur full-stack",
+   stack:[".NET 10","ASP.NET Core","EF Core","PostgreSQL","Angular 20","xUnit"], link:["Voir l'expérience en entreprise","#entreprise"], img:[["projets/6-kubank/1-paiements.png", "1. Le point de départ : l'opérateur choisit un paiement et lance un remboursement, avec le montant encore disponible"], ["projets/6-kubank/2-demandes-remboursement.png", "2. Le suivi : toutes les demandes de remboursement, avec totaux, filtres et statuts (PSP ou virement)"]], imgIntro:"Les écrans dans l'ordre où un opérateur les utilise : il lance un remboursement, puis il le suit.",
+   pts:["Création from scratch d'une API de remboursement des voyageurs, par le PSP (Worldline, Payline) ou par virement (eZyness + VérifIBAN).","7 contrôles métier avant chaque remboursement, historique de chaque statut.","IBAN chiffré au repos et masqué partout ailleurs.","441 tests automatiques, doc API testée."]},
+  {n:"", x:380, y:560, t:"Extension anti-arnaque", per:"À venir", ctx:"Projet perso, pas encore commencé", bench:true,
+   stack:["Extension de navigateur","API externes"],
+   pts:["Une extension de navigateur qui vérifie en direct si un site e-commerce est fiable, en s'appuyant sur des API externes.","Sur le banc pour l'instant : il entre en jeu bientôt."]}
+];
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ext = n => /\.\w+$/.test(n) ? n : n + '.webp';
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+$('#players').innerHTML = P.map((p,i)=>`<g class="pl" data-i="${i}" transform="translate(${p.x},${p.y})" tabindex="-1">
+  <circle class="halo" r="26"/><circle class="body" r="24" ${p.bench?'opacity=".55"':''}/><text>${p.bench?'':p.n}</text></g>`).join('');
+$('#squad').innerHTML = P.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false"${p.bench?' class="bench"':''}><div class="th">${p.img?`<img src="public/${ext(p.img[0][0])}" alt="" loading="lazy">`:`<b>${p.bench?'?':p.n}</b>`}</div>${p.bench?'':`<i>${p.n}</i>`}<span><small>${p.bench?'Remplaçant · à venir':esc(p.per)}</small>${esc(p.t)}</span></button>`).join('');
+
+function pick(i){
+  const p = P[i];
+  document.querySelectorAll('.pl').forEach(g=>g.classList.toggle('sel', +g.dataset.i===i));
+  document.querySelectorAll('#squad button').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.i===i));
+  $('#detail').innerHTML = `<div><div class="kicker">${p.bench?'Remplaçant':'Projet '+p.n} · ${esc(p.per)}</div><h3>${esc(p.t)}</h3>
+    <ul>${p.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <dl class="meta"><dt>Contexte</dt><dd>${esc(p.ctx)}</dd><dt>Outils</dt><dd>${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</dd>
+    ${p.link?`<dt>Lien</dt><dd><a class="btn red" style="margin-top:6px" href="${esc(p.link[1])}"${p.link[1].startsWith('http')?' target="_blank" rel="noopener"':''}>${esc(p.link[0])}</a></dd>`:''}</dl>
+    ${p.img?`<div class="shots">${p.imgIntro?`<p class="gnote">${esc(p.imgIntro)}</p>`:''}<figure class="main"><img id="shot" src="public/${ext(p.img[0][0])}" alt="${esc(p.img[0][1])}" loading="lazy"><figcaption id="cap">${esc(p.img[0][1])}</figcaption></figure>
+    ${p.img.length>1?`<div class="thumbs">${p.img.map((m,j)=>`<button type="button" data-j="${j}" data-n="${j+1}" aria-pressed="${j===0}" aria-label="${esc(m[1])}"><img src="public/${ext(m[0])}" alt=""></button>`).join('')}</div>`:''}</div>`:''}`;
+  $('#detail').querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click',()=>{
+    const m=p.img[+b.dataset.j]; $('#shot').src=`public/${ext(m[0])}`; $('#shot').alt=m[1]; $('#cap').textContent=m[1];
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  }));
+  if(window.__lexReady) linkTerms($('#detail'));
+}
+$('#players').addEventListener('click',e=>{const g=e.target.closest('.pl'); if(g) pick(+g.dataset.i)});
+$('#squad').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) pick(+b.dataset.i)});
+pick(P.findIndex(p=>p.t==="Kubank"));
+
+/* l'action : passes chronologiques puis tir au but */
+const chain = P.filter(p=>!p.bench&&!p.side).map(p=>[p.x,p.y]).concat([[988,300]]);
+const mball = $('#mball'), trail = $('#trail'), gt = $('#goalTxt');
+let playing = false;
+function setBall(x,y){mball.setAttribute('transform',`translate(${x},${y})`)}
+function play(){
+  if(playing) return; playing = true;
+  gt.style.opacity = 0; trail.setAttribute('points','');
+  if(reduce){ setBall(...chain.at(-1)); trail.setAttribute('points',chain.map(c=>c.join(',')).join(' ')); gt.style.opacity=1; playing=false; return; }
+  let seg = 0, t0 = null; const done = [chain[0]];
+  const step = ts => {
+    if(t0===null) t0 = ts;
+    const a = chain[seg], b = chain[seg+1], dur = seg===chain.length-2 ? 450 : 750;
+    let k = Math.min((ts-t0)/dur,1), e = k<.5?2*k*k:1-((-2*k+2)**2)/2;
+    const x = a[0]+(b[0]-a[0])*e, y = a[1]+(b[1]-a[1])*e - Math.sin(Math.PI*k)*(seg===chain.length-2?0:30);
+    setBall(x,y);
+    trail.setAttribute('points',done.concat([[x,y]]).map(c=>c.join(',')).join(' '));
+    const pl = document.querySelector(`.pl[data-i="${P.findIndex(p=>p.x===b[0]&&p.y===b[1])}"]`);
+    if(k>=1){
+      done.push(b);
+      if(pl) pl.querySelector('.body').animate([{r:24},{r:31},{r:24}],{duration:300});
+      seg++; t0 = null;
+      if(seg>=chain.length-1){
+        gt.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.08)'},{opacity:1,transform:'scale(1)'}],{duration:600,fill:'forwards'});
+        gt.style.transformOrigin='500px 300px'; gt.style.transformBox='view-box';
+        $('#net').animate([{transform:'translateX(0)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:400,iterations:2});
+        playing = false; return;
+      }
+    }
+    requestAnimationFrame(step);
+  };
+  setBall(...chain[0]); requestAnimationFrame(step);
+}
+setBall(...chain[0]);
+const pitchObs = new IntersectionObserver(es=>{ if(es[0].isIntersecting){ play(); pitchObs.disconnect(); } },{threshold:.55});
+pitchObs.observe($('#pitch'));
+$('#replay').addEventListener('click',()=>{ gt.getAnimations().forEach(a=>a.cancel()); play(); });
+
+/* ballon de la ligne de touche + chrono */
+const ball = $('#ball'), clock = $('#clock'), links = [...document.querySelectorAll('#nav a')];
+const secs = links.map(a=>document.querySelector(a.getAttribute('href')));
+function onScroll(){
+  const max = document.documentElement.scrollHeight - innerHeight, p = max>0 ? Math.min(scrollY/max,1) : 0;
+  const track = innerHeight - 70 - 20 - 34;
+  ball.style.transform = `translateY(${p*track}px) rotate(${reduce?0:scrollY*0.6}deg)`;
+  clock.textContent = Math.round(p*90) + "'";
+  let cur = -1; secs.forEach((s,i)=>{ if(s && s.getBoundingClientRect().top < innerHeight*.4) cur = i; });
+  links.forEach((a,i)=>a.classList.toggle('on', i===cur));
+}
+addEventListener('scroll', onScroll, {passive:true}); addEventListener('resize', onScroll); onScroll();
+
+/* carte qui penche sous la souris */
+const fut = $('#fut'), futIn = $('#futIn');
+if(!reduce){
+  fut.addEventListener('pointermove',e=>{const r=fut.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;futIn.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg)`});
+  fut.addEventListener('pointerleave',()=>futIn.style.transform='');
+}
+
+const SG=[["projets/1-stage-kuba/1-dashboard-quicksight", "1. Le résultat : un des 3 dashboards AWS QuickSight, ici le solde des comptes agents et les paiements reçus par région (montants floutés)"], ["projets/1-stage-kuba/2-pivot-0etl", "2. Le choix qui y a mené (semaine 2) : à gauche le pipeline Python abandonné, à droite l'approche 0-ETL retenue"]];
+$('#sThumbs').innerHTML=SG.map((m,j)=>`<button type="button" data-j="${j}" data-n="${j+1}" aria-pressed="${j===0}" aria-label="${esc(m[1])}"><img src="public/${ext(m[0])}" alt=""></button>`).join('');
+$('#sThumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=SG[+b.dataset.j];$('#sShot').src=`public/${ext(m[0])}`;$('#sShot').alt=m[1];$('#sCap').textContent=m[1];$('#sThumbs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+
+const KG=[["projets/6-kubank/1-paiements.png", "1. Le point de départ : l'opérateur choisit un paiement et lance un remboursement, avec le montant encore disponible"], ["projets/6-kubank/2-demandes-remboursement.png", "2. Le suivi : toutes les demandes de remboursement, avec totaux, filtres et statuts (PSP ou virement)"]];
+$('#kThumbs').innerHTML=KG.map((m,j)=>`<button type="button" data-j="${j}" data-n="${j+1}" aria-pressed="${j===0}" aria-label="${esc(m[1])}"><img src="public/${ext(m[0])}" alt=""></button>`).join('');
+$('#kThumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=KG[+b.dataset.j];$('#kShot').src=`public/${ext(m[0])}`;$('#kShot').alt=m[1];$('#kCap').textContent=m[1];$('#kThumbs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+
+$('#cvImg').addEventListener('error',()=>{$('#cvImg').parentNode.hidden=true;$('#cvBtns').hidden=true;$('#cvTodo').hidden=false;});
+
+$('#copy').addEventListener('click',async e=>{
+  try{ await navigator.clipboard.writeText('julian.pasteur1@gmail.com'); e.target.textContent='Adresse copiée'; }
+  catch{ e.target.textContent='Copie impossible, voir ci-dessous'; }
+  setTimeout(()=>e.target.textContent="Copier l'adresse",2200);
+});
+
+/* lexique : chaque terme technique renvoie à sa définition */
+const LEX=[
+ ["0-ETL","zero-etl",["0-ETL"],"ETL veut dire extraire, transformer, charger : copier des données d'une base vers une autre. Avec le zero-ETL d'AWS, les données d'une base RDS sont recopiées automatiquement dans Redshift, sans script à écrire."],
+ [".NET","dotnet",[".NET 10",".NET"],"Plateforme de Microsoft pour écrire des applications, ici en C#."],
+ ["API","api",["API"],"Interface qui permet à deux logiciels de s'échanger des données ou des ordres. Exemple : Kubank envoie une demande de remboursement à l'API de Worldline et lit sa réponse."],
+ ["API REST","rest",["API REST","REST"],"Façon standard de construire une API web : chaque ressource a une adresse, et on la lit ou la modifie avec les verbes HTTP (GET, POST…)."],
+ ["ASP.NET Core","aspnet",["ASP.NET Core"],"La partie de .NET qui sert à construire des API et des sites web."],
+ ["Authentification Basic","basic",["authentification Basic"],"Méthode simple : un identifiant et un mot de passe envoyés avec chaque requête, sur une connexion chiffrée."],
+ ["AWS","aws",["AWS"],"Amazon Web Services : les services cloud d'Amazon (serveurs, bases de données, stockage…)."],
+ ["AWS CDK","cdk",["AWS CDK","CDK"],"Outil qui décrit l'infrastructure AWS sous forme de code, puis la déploie automatiquement."],
+ ["Back-end / front-end","backfront",["back-end","front-end"],"Le back-end tourne sur le serveur (API, base de données). Le front-end, c'est l'interface affichée dans le navigateur."],
+ ["BUT","but",["BUT"],"Bachelor universitaire de technologie : diplôme en 3 ans préparé en IUT."],
+ ["C#","csharp",["C#"],"Langage de programmation de Microsoft, utilisé avec .NET."],
+ ["CCH","cch",["CCH"],"Le logiciel de Kuba qui répartit le prix de chaque billet entre les acteurs du transport : Kuba, le transporteur, la région et la ville. Mon stage portait sur la détection d'anomalies dans ses données."],
+ ["Chart.js","chartjs",["Chart.js"],"Bibliothèque JavaScript pour dessiner des graphiques."],
+ ["Clean Architecture","cleanarch",["Clean Architecture"],"Organisation du code en couches : les règles métier au centre, qui ne dépendent ni de la base de données ni du web."],
+ ["CQRS","cqrs",["CQRS"],"Séparer le code qui modifie les données (commandes) de celui qui les lit (requêtes)."],
+ ["Dashboard","dashboard",["dashboards","dashboard"],"Tableau de bord : une page de graphiques et de chiffres pour suivre une activité d'un coup d'œil."],
+ ["Docker","docker",["Docker"],"Outil qui fait tourner une application dans un conteneur, avec tout ce dont elle a besoin, de la même façon sur toutes les machines."],
+ ["EF Core","efcore",["EF Core"],"Entity Framework Core : outil .NET qui relie les classes C# aux tables de la base de données (un ORM)."],
+ ["Endpoint","endpoint",["endpoints","endpoint"],"Une adresse précise d'une API, qui fait une action. Exemple : créer une demande de remboursement."],
+ ["eZyness","ezyness",["eZyness"],"Plateforme de paiement que Kubank utilise pour les remboursements par virement : compte de l'usager, crédit, puis virement."],
+ ["Flask","flask",["Flask"],"Petit framework Python pour créer des sites et des API web."],
+ ["Full-stack","fullstack",["full-stack"],"Développeur qui travaille à la fois sur le front-end et sur le back-end."],
+ ["Git, pull request","git",["pull requests","pull request","Git"],"Git garde l'historique de chaque modification du code. Une pull request propose une modification, relue par l'équipe avant d'être fusionnée."],
+ ["GitHub Actions","ghactions",["GitHub Actions"],"Automatisation de GitHub : lancer les tests et déployer à chaque modification du code."],
+ ["Godot, GDScript","godot",["Godot","GDScript"],"Godot est un moteur de jeu vidéo libre. GDScript est son langage."],
+ ["HMAC","hmac",["HMAC"],"Signature calculée avec une clé secrète partagée. Elle prouve au partenaire que la requête vient bien de Kubank et n'a pas été modifiée en route."],
+ ["IBAN, RIB","iban",["IBAN","RIB"],"L'IBAN est le numéro international d'un compte bancaire. Le RIB est le document qui le contient."],
+ ["Idempotence","idempotence",["Idempotence"],"Une opération idempotente donne le même résultat qu'on la lance une fois ou plusieurs : pas de double remboursement si on relance."],
+ ["JavaFX","javafx",["JavaFX"],"Bibliothèque Java pour créer des interfaces graphiques (fenêtres, boutons…)."],
+ ["JUnit, xUnit","tests",["JUnit","xUnit"],"Bibliothèques de tests automatiques : JUnit pour Java, xUnit pour .NET."],
+ ["Lambda","lambda",["Lambda"],"Service AWS qui lance une fonction à la demande ou à heure fixe, sans serveur à gérer."],
+ ["Leaflet","leaflet",["Leaflet"],"Bibliothèque JavaScript pour afficher des cartes interactives."],
+ ["MediatR","mediatr",["MediatR"],"Bibliothèque .NET qui fait passer chaque action par un objet commande ou requête, traité à part. Pratique pour appliquer CQRS."],
+ ["MinIO","minio",["MinIO"],"Stockage de fichiers compatible avec S3, qu'on peut lancer sur sa machine pour tester sans AWS."],
+ ["MVC","mvc",["MVC"],"Modèle-Vue-Contrôleur : séparer les données, l'affichage et la logique qui les relie."],
+ ["Pinia","pinia",["Pinia"],"Outil de Vue qui garde les données partagées entre les écrans."],
+ ["Payline","payline",["Payline"],"Solution de paiement en ligne (un PSP) qui encaisse des paiements par carte et permet de les rembourser."],
+ ["Pipeline","pipeline",["pipeline"],"Chaîne de traitements automatiques : les données passent d'une étape à la suivante."],
+ ["POO","poo",["POO"],"Programmation orientée objet : organiser le code en objets qui regroupent des données et des actions."],
+ ["PostgreSQL, MySQL, SQLite","sgbd",["PostgreSQL","MySQL","SQLite"],"Bases de données relationnelles. SQLite tient dans un simple fichier."],
+ ["PrimeVue, Tailwind","ui",["PrimeVue","Tailwind"],"PrimeVue fournit des composants d'interface tout faits pour Vue. Tailwind est un framework CSS."],
+ ["PSP","psp",["PSP"],"Payment Service Provider : le prestataire qui encaisse les paiements par carte pour un commerçant. Ici Worldline et Payline."],
+ ["QuickSight","quicksight",["QuickSight"],"L'outil de tableaux de bord d'AWS."],
+ ["RDS","rds",["AWS RDS","RDS"],"Service AWS qui héberge des bases de données classiques."],
+ ["Redshift","redshift",["Redshift"],"Entrepôt de données d'AWS, fait pour analyser de gros volumes en SQL."],
+ ["Refit","refit",["Refit"],"Bibliothèque .NET qui écrit le code d'appel d'une API à partir d'une simple interface C#."],
+ ["S3","s3",["S3"],"Service de stockage de fichiers d'AWS."],
+ ["SAE","sae",["SAE"],"Situation d'apprentissage et d'évaluation : un projet en équipe du BUT."],
+ ["Scratch","scratch",["Scratch"],"Langage visuel pour débuter : on programme en assemblant des blocs."],
+ ["SQL","sql",["SQL avancé","SQL"],"Le langage pour interroger et modifier une base de données."],
+ ["Verrou optimiste, xmin","verrou",["Verrou optimiste","verrou optimiste","xmin"],"On ne bloque pas la ligne pendant le traitement. Au moment d'enregistrer, on vérifie qu'elle n'a pas changé entre-temps, grâce à xmin, une colonne de PostgreSQL qui change à chaque modification."],
+ ["VérifIBAN","verifiban",["VérifIBAN"],"Service qui demande à la banque du titulaire si un IBAN appartient bien à la bonne personne, avant un virement."],
+ ["Vite","vite",["Vite"],"Outil qui lance et compile un projet front-end très rapidement."],
+ ["Vue 3","vue",["Vue 3"],"Framework JavaScript pour construire des interfaces web."],
+ ["Vue matérialisée","vuemat",["vues matérialisées","Vues matérialisées","vue matérialisée"],"Le résultat d'une requête SQL enregistré comme une table, et rafraîchi régulièrement."],
+ ["Webhook","webhook",["webhooks","webhook"],"Appel qu'un partenaire envoie de lui-même quand quelque chose change, par exemple le statut d'un remboursement."],
+ ["Worldline","worldline",["Worldline"],"PSP européen qui encaisse des paiements par carte et permet de les rembourser."],
+ ["Angular","angular",["Angular 20","Angular"],"Framework de Google pour construire des interfaces web, en TypeScript."],
+ ["Python, Java, JavaScript, PHP","langs",["JavaScript","Python","Java","PHP"],"Langages de programmation. JavaScript fait vivre les pages web, PHP tourne côté serveur."],
+ ["HTML, CSS","htmlcss",["HTML","CSS"],"HTML décrit le contenu d'une page web, CSS sa mise en forme."]
+];
+LEX.splice(0,LEX.length,...LEX.filter(e=>['cch','psp','worldline','payline','ezyness','verifiban','sae'].includes(e[1])));
+LEX.sort((a,b)=>a[0].localeCompare(b[0],'fr',{sensitivity:'base'}));
+$('#lex').innerHTML=LEX.filter(e=>!e[4]).map(e=>`<div id="lex-${e[1]}"><dt>${esc(e[0])}</dt><dd>${esc(e[3])}</dd></div>`).join('');
+const LMAP=new Map(); LEX.forEach(e=>e[2].forEach(a=>LMAP.set(a,e)));
+const LRE=new RegExp('(?<![\\p{L}\\d#.])('+[...LMAP.keys()].sort((a,b)=>b.length-a.length).map(a=>a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\d#])','gu');
+const LSKIP='a,button,h1,h2,h3,svg,script,style,.score,#kuba,#lexique,.fut .stats,.kicker,.clock,#top';
+function linkTerms(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(LSKIP)||!n.nodeValue.trim()?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+  const seen=new WeakMap();
+  nodes.forEach(n=>{
+    const blk=n.parentElement.closest('p,li,dd,figcaption,.chip,.min,span,div')||n.parentElement;
+    if(!seen.has(blk)) seen.set(blk,new Set(blk.querySelectorAll('a.term').length?[...blk.querySelectorAll('a.term')].map(a=>a.dataset.k):[]));
+    const done=seen.get(blk); const t=n.nodeValue; let m,last=0,frag=null; LRE.lastIndex=0;
+    while((m=LRE.exec(t))){
+      const e=LMAP.get(m[1]); if(done.has(e[1])) continue; done.add(e[1]);
+      frag=frag||document.createDocumentFragment();
+      frag.append(t.slice(last,m.index));
+      const a=document.createElement('a'); a.className='term'; a.dataset.k=e[1]; a.href=e[4]||'#lex-'+e[1]; a.title=e[3]; a.textContent=m[1];
+      frag.append(a); last=m.index+m[1].length;
+    }
+    if(frag){frag.append(t.slice(last)); n.replaceWith(frag);}
+  });
+}
+let lexFrom=null;
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a.term'); if(!a) return;
+  lexFrom=a; $('#lexBack').hidden=false;
+  const tgt=document.querySelector(a.getAttribute('href'));
+  if(tgt){tgt.classList.add('flash'); setTimeout(()=>tgt.classList.remove('flash'),1600);}
+});
+$('#lexBack').addEventListener('click',e=>{
+  e.preventDefault(); $('#lexBack').hidden=true;
+  if(lexFrom){lexFrom.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'}); lexFrom.focus({preventScroll:true});}
+});
+linkTerms(document.querySelector('main')||document.body);
+window.__lexReady=true;
+}
+</script>
+</body>
+</html>
